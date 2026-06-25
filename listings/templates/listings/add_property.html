@@ -1,0 +1,138 @@
+
+ {% extends "listings/home_base.html" %}
+
+{% block content %}
+
+{% load static %}
+ <link rel="stylesheet" href="{% static 'listings/property.css' %}">
+    <main>
+        <div>
+            <div class="sell-form-container">
+                <div class="sell-header">
+                    <h1>List Your Property</h1>
+                    <p>Enter the details below to post your property for sale or rent.</p>
+                </div>
+
+         
+                <form class="sell-form" method="POST" enctype="multipart/form-data"  action="{% url 'add_property' %}">
+                    {% csrf_token %}
+
+                    <!-- Section 1 -->
+                    <div class="form-section">
+                        <h3>Basic Information</h3>
+                        <div class="form-grid">
+
+                            <div class="form-group">
+                                <label>Property Title *</label>
+                                <input type="text" name="title" placeholder="e.g. 3 BHK Apartment in Downtown" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label>I want to *</label>
+                                <select name="purpose">
+                                    <option value="Sell">Sell</option>
+                                    <option value="Rent">Rent</option>
+                                    <option value="Lease">Lease</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Property Type *</label>
+                                <select name="property_type">
+                                    <option>Apartment / Flat</option>
+                                    <option>Independent House / Villa</option>
+                                    <option>Plot / Land</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Price / Rent ($) *</label>
+                                <input type="number" name="price" placeholder="e.g. 250000" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 2 -->
+                    <div class="form-section">
+                        <h3>Location</h3>
+                        <div class="form-grid">
+                            <div class="form-group full-width">
+                                <label>Address / Society Name *</label>
+                                <input type="text" name="address" placeholder="e.g. Green Valley Apartments, Road No. 4" required>
+                            </div>
+                            <div class="form-group">
+                                <label>City *</label>
+                                <input type="text" name="city" placeholder="e.g. Mumbai">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 3 -->
+                    <div class="form-section">
+                        <h3>Property Details</h3>
+                        <div class="form-grid">
+
+                            <div class="form-group">
+                                <label>Bedrooms (BHK)</label>
+                                <select name="bhk">
+                                    <option>1 BHK</option>
+                                    <option>2 BHK</option>
+                                    <option>3 BHK</option>
+                                    <option>4 BHK</option>
+                                    <option>5+ BHK</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Bathrooms</label>
+                                <select name="bathrooms">
+                                    <option>1</option>
+                                    <option>2</option>
+                                    <option>3</option>
+                                    <option>4+</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Carpet Area (sqft)</label>
+                                <input type="number" name="area" placeholder="e.g. 1200">
+                            </div>
+
+                            <div class="form-group">
+                                <label>Furnishing Status</label>
+                                <select name="furnishing">
+                                    <option>Unfurnished</option>
+                                    <option>Semi-Furnished</option>
+                                    <option>Fully Furnished</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group full-width">
+                                <label>Description</label>
+                                <textarea rows="4" name="description" placeholder="Describe the property, amenities, nearby landmarks, etc."></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 4 -->
+                    <div class="form-section">
+                        <h3>Photos</h3>
+                        <div class="file-upload-box">
+                            <p><strong>Click to upload</strong> or drag and drop</p>
+                            <input type="file" name="images" class="file-input" multiple>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" >Cancel</button>
+                        <button type="submit" class="btn btn-primary btn-large">Post Property</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+{% endblock %}
+
+
+

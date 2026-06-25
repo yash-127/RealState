@@ -1,0 +1,299 @@
+
+{% extends "listings/dashboard.html" %}
+
+{% block content %}
+     
+    <header>
+        <h1>Overview</h1>
+        <a href="{% url 'dashboard_add_property' %}">
+            <button class="btn btn-view" style="background:var(--secondary-color);">+ Add New Property</button>
+        </a>
+    </header>
+
+    <!-- DASHBOARD SECTION -->
+    <section id="dashboard" class="dashboard-section">
+        <div class="stats-row">
+
+            <div class="stat-card">
+                <span class="stat-number">{{ listings.count }}</span>
+                <span class="stat-label">Active Listings</span>
+            </div>
+
+            <div class="stat-card">
+                <span class="stat-number">{{ messages.count }}</span>
+                <span class="stat-label">New Messages</span>
+            </div>
+
+      
+
+            <div class="stat-card">
+                <span class="stat-number">🙍‍♂️</span>
+                <span class="stat-label">   {% if dashboard_user.profile.is_agent %}
+                                                Agent
+                                            {% else %}
+                                                User
+                                            {% endif %}
+                </span>
+                    </div>
+
+        </div>
+    </section>
+
+    <!-- MY LISTINGS SECTION -->
+    <section id="listings" class="dashboard-section">
+    <div class="section-header">
+        <h2>My Listings</h2>
+        <a href="#" style="font-size:14px; color:var(--primary-color); text-decoration:none;">View All</a>
+    </div>
+
+    <div class="grid-container">
+        {% for listing in listings %}
+        <div class="property-card">
+
+        
+              <a href="{% url 'dashboard_property_show' listing.id %}" class="card-link">
+            <div class="card-image"
+                 style="background-image:url('{% if listing.images.first %}{{ listing.images.first.image.url }}{% else %}/static/img/default.jpg{% endif %}');">
+
+           
+                <img src="{% if listing.images.first %}{{ listing.images.first.image.url }}{% else %}/static/img/default.jpg{% endif %}"
+                     alt="{{ listing.title }}"
+                     style="width:0; height:0; opacity:0;">
+
+                {% if listing.status == 'active' %}
+                    <span class="status-badge">Active</span>
+                {% elif listing.status == 'pending' %}
+                    <span class="status-badge pending">Pending</span>
+                {% elif listing.status == 'sold' %}
+                    <span class="status-badge sold">Sold</span>
+                {% endif %}
+            </div>
+</a>
+            <div class="card-body">
+                <div class="price">₹{{ listing.price }}</div>
+                <div class="address">{{ listing.address }}</div>
+
+                <div class="listing-features">
+                    <span class="feature">🛏️ {{ listing.bhk }} Bd</span>
+                    <span class="feature">🚿 {{ listing.bathrooms }} Ba</span>
+                    <span class="feature">📐 {{ listing.area }} sqft</span>
+                </div>
+                <div class="action-row" >
+                            <a class="btn btn-view" href="{% url 'dashboard_edit_property' listing.id %}">
+                                Edit
+                            </a>
+                            <a class="btn btn-outline" href="{% url 'dashboard_delete_property' listing.id %}">
+                                Delete
+                            </a>
+                        </div>
+                <div class="action-row" style="margin-top:auto;">
+                </div>
+            </div>
+
+        </div>
+        {% empty %}
+        <p>No listings yet.</p>
+        {% endfor %}
+    </div>
+</section>
+
+
+ 
+    <section id="inquiries" class="dashboard-section">
+    <div class="section-header">
+        <h2>Recent Messages</h2>
+        <div style="font-size:14px; color:#777;">
+            You have {{ unread_messages.count }} unread messages
+        </div>
+    </div>
+
+    <div class="grid-container">
+
+        {% for msg in messages %}
+        <div class="property-card" >
+            <div class="card-body" >
+                <div class="address" style="font-weight:600; margin-bottom:10px;">
+                    Title: {{ msg.listing.title }}
+                </div>
+
+                <div class="message-section">
+                    
+                 
+        <img src="{{ msg.listing.images.first.image.url }}" class="inquiry-thumb">
+
+        <div>
+
+            <div class="msg-header">
+                <span class="customer-name">{{ msg.sender.get_full_name|default:msg.sender.username }}</span>
+                <span>{{ msg.created_at|timesince }} ago</span>
+            </div>
+
+            <div class="msg-content">
+                "{{ msg.content }}"
+            </div>
+
+        </div>
+                </div>
+
+               <div class="action-row">
+    <a href="{% url 'dashboard_property_show' msg.listing.id %}">
+        <button class="btn btn-view">View</button>
+    </a>
+
+   <a href="{% url 'conversation' msg.listing.id msg.sender.id %}">
+        <button class="btn btn-view">Reply</button>
+  </a>
+
+</div>
+
+            </div>
+        </div>
+        {% empty %}
+        <p>No inquiries yet.</p>
+        {% endfor %}
+
+    </div>
+</section>
+
+
+    <!-- ANALYTICS SECTION -->
+    <section id="analytics" class="dashboard-section">
+        <div class="section-header">
+            <h2>Performance Analytics</h2>
+        </div>
+
+        <div class="analytics-container">
+            <h3 style="font-size:16px; margin-bottom:20px; color:#555;">Property Views per Day</h3>
+
+            <div class="chart-container">
+                {% for day, percent in views_chart.items %}
+                <div class="bar-group">
+                    >
+                    <div class="bar-label">{{ day }}</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+
+
+         <section id="profile" class="dashboard-section">
+    <div class="section-header">
+        <h2>User Profile</h2>
+       
+    </div>
+
+    <div class="profile-grid">
+
+        <!-- Identity Card -->
+        <div class="property-card" style="align-items: center; text-align: center; padding: 40px;">
+
+          <div class="avatar" style="width: 100px; height: 100px; font-size: 36px; margin-bottom: 20px;">
+    {% if dashboard_user.first_name %}
+        {{ dashboard_user.first_name|first }}{{ dashboard_user.last_name|first }}
+    {% else %}
+        {{ dashboard_user.username|slice:":2" }}
+    {% endif %}
+</div>
+
+            <!-- Full name -->
+            <h3 style="font-size: 24px; margin-bottom: 5px;">
+                {{ dashboard_user.get_full_name|default:dashboard_user.username }}
+            </h3>
+
+       
+            <p style="color: #7f8c8d; margin-bottom: 20px;">
+             {% if dashboard_user.profile.is_agent %}
+                Agent
+            {% else %}
+                User
+            {% endif %}
+
+            </p>
+
+          <div style="display: flex; gap: 10px;">
+    <a href="{% url 'dashboard_edit_profile' %}">
+        <button class="btn btn-view">Edit Profile</button>
+    </a>
+</div>
+
+        </div>
+
+        <!-- Details Card -->
+        <div class="property-card">
+            <div class="card-body">
+
+                <h3 style="margin-bottom: 20px; color: #2c3e50;">Details</h3>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+
+                 
+                    <div>
+                        <label style="font-size: 12px; color: #7f8c8d; display: block; margin-bottom: 5px;">Email</label>
+                        <div style="font-weight: 500;">{{ dashboard_user.email|default:"Not provided" }}</div>
+                    </div>
+
+              
+                    <div>
+                        <label style="font-size: 12px; color: #7f8c8d; display: block; margin-bottom: 5px;">Phone</label>
+                        <div style="font-weight: 500;">
+                            {{ dashboard_user.profile.phone|default:"Not provided" }}
+                        </div>
+                    </div>
+
+              
+                    <div>
+                        <label style="font-size: 12px; color: #7f8c8d; display: block; margin-bottom: 5px;">Joined</label>
+                        <div style="font-weight: 500;">
+                            {{ dashboard_user.date_joined|date:"F Y" }}
+                        </div>
+                    </div>
+                </div>
+
+         
+               
+
+            </div>
+        </div>
+    </div>
+</section>
+
+
+
+
+
+    <section id="change-password" class="dashboard-section">
+    <div class="section-header">
+        <h2>Change Password</h2>
+    </div>
+
+    <div class="settings-form">
+        <form method="POST" action="{% url 'change_password' %}">
+            {% csrf_token %}
+            <div class="form-group">
+                <label>Current Password</label>
+                <input type="password" name="current_password" placeholder="Enter current password">
+            </div>
+
+            <div class="form-group">
+                <label>New Password</label>
+                <input type="password" name="new_password" placeholder="Enter new password">
+            </div>
+
+            <div class="form-group">
+                <label>Confirm New Password</label>
+                <input type="password" name="confirm_password" placeholder="Confirm new password">
+            </div>
+
+            <div style="display: flex; gap: 10px;">
+                <button type="submit" class="btn btn-view">Update Password</button>
+                <button type="button" class="btn btn-outline">Cancel</button>
+            </div>
+        </form>
+    </div>
+</section>
+
+{% endblock %}
+
+   

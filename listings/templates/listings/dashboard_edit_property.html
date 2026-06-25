@@ -1,0 +1,399 @@
+{% extends "listings/dashboard.html" %}
+
+{% block content %}
+
+{% load static %}
+
+    <style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+    --blue-600: #2563eb;
+    --blue-700: #1d4ed8;
+    --gray-50: #f9fafb;
+    --gray-100: #f3f4f6;
+    --gray-200: #e5e7eb;
+    --gray-300: #d1d5db;
+    --gray-400: #9ca3af;
+    --gray-500: #6b7280;
+    --gray-600: #4b5563;
+    --gray-700: #374151;
+    --gray-900: #111827;
+    --white: #ffffff;
+    --black: #000000;
+    --red-100: #fee2e2;
+    --red-200: #fecaca;
+    --red-600: #dc2626;
+    
+    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+    --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+    --shadow-2xl: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+    
+    --rounded-md: 0.375rem;
+    --rounded-lg: 0.5rem;
+    --rounded-full: 9999px;
+}
+
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+        .sell-form-container {
+    background-color: var(--white);
+    border-radius: var(--rounded-lg);
+    box-shadow: var(--shadow-md);
+    /* UPDATED: Changed from 800px to 100% to fill the width */
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+.sell-header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+    border-bottom: 1px solid var(--gray-200);
+    padding-bottom: 1.5rem;
+}
+
+.sell-header h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--gray-900);
+}
+
+.sell-header p {
+    color: var(--gray-600);
+    margin-top: 0.5rem;
+}
+
+.form-section {
+    margin-bottom: 2rem;
+}
+
+.form-section h3 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--gray-900);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+}
+.form-section h3::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background-color: var(--gray-200);
+    margin-left: 1rem;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+}
+
+.sell-form label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--gray-700);
+    margin-bottom: 0.375rem;
+}
+
+.sell-form textarea {
+    width: 100%;
+    border: 1px solid var(--gray-300);
+    border-radius: var(--rounded-md);
+    padding: 0.75rem;
+    font-family: inherit;
+    font-size: 100%;
+    resize: vertical;
+}
+
+.file-upload-box {
+    border: 2px dashed var(--gray-300);
+    border-radius: var(--rounded-lg);
+    padding: 2rem;
+    text-align: center;
+    color: var(--gray-500);
+    cursor: pointer;
+    transition: border-color 0.2s, background-color 0.2s;
+    position: relative;
+}
+
+.file-upload-box:hover {
+    border-color: var(--blue-600);
+    background-color: var(--gray-50);
+}
+
+.file-upload-box svg {
+    margin-bottom: 0.5rem;
+    color: var(--gray-400);
+}
+
+.file-input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+    width: 100%;
+    height: 100%;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--gray-200);
+}
+
+.btn-large {
+    padding: 0.75rem 2rem;
+    font-size: 1rem;
+}
+
+/* =========================================
+   7. MODALS
+   ========================================= */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: none; 
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    opacity: 0;
+    transition: opacity 0.3s ease-in-out;
+}
+.modal-overlay.show {
+    display: flex;
+    opacity: 1;
+}
+
+.modal-content {
+    background-color: var(--white);
+    border-radius: var(--rounded-lg);
+    box-shadow: var(--shadow-xl);
+    width: 100%;
+    max-width: 28rem;
+    padding: 2rem;
+    position: relative;
+    transform: scale(0.95);
+    transition: transform 0.3s ease-in-out;
+}
+.modal-overlay.show .modal-content {
+    transform: scale(1);
+}
+
+.modal-close-btn {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    background: none;
+    border: none;
+    box-shadow: none;
+    padding: 0.5rem;
+    border-radius: var(--rounded-full);
+}
+.modal-close-btn:hover {
+    background-color: var(--gray-100);
+}
+.modal-close-btn svg {
+    width: 1.5rem;
+    height: 1.5rem;
+    color: var(--gray-500);
+}
+
+.modal-content h2 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    text-align: center;
+    margin-bottom: 1.5rem;
+}
+
+.modal-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+.form-group label {
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+}
+.form-group input {
+    width: 100%;
+}
+.modal-form button {
+    width: 100%;
+    padding: 0.75rem;
+    margin-top: 0.5rem;
+}
+.modal-switch {
+    text-align: center;
+    margin-top: 1rem;
+    font-size: 0.875rem;
+    color: var(--gray-600);
+}
+.modal-switch button {
+    background: none;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    color: var(--blue-600);
+    font-weight: 500;
+}
+.modal-switch button:hover {
+    text-decoration: underline;
+}
+    </style>
+
+   <main>
+    <div>
+        <div class="sell-form-container">
+            <div class="sell-header">
+                <h1>Edit Property</h1>
+                <p>Update the details below and save your changes.</p>
+            </div>
+
+    
+            <form class="sell-form" method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <!-- Section 1 -->
+                <div class="form-section">
+                    <h3>Basic Information</h3>
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label>Property Title *</label>
+                            <input type="text" name="title" 
+                                   value="{{ listing.title }}" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>I want to *</label>
+                            <select name="purpose">
+                                <option value="Sell" {% if listing.purpose == "Sell" %}selected{% endif %}>Sell</option>
+                                <option value="Rent" {% if listing.purpose == "Rent" %}selected{% endif %}>Rent</option>
+                                <option value="Lease" {% if listing.purpose == "Lease" %}selected{% endif %}>Lease</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Property Type *</label>
+                            <select name="property_type">
+                                <option {% if listing.property_type == "Apartment / Flat" %}selected{% endif %}>Apartment / Flat</option>
+                                <option {% if listing.property_type == "Independent House / Villa" %}selected{% endif %}>Independent House / Villa</option>
+                                <option {% if listing.property_type == "Plot / Land" %}selected{% endif %}>Plot / Land</option>
+                              
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Price / Rent ($) *</label>
+                            <input type="number" name="price" value="{{ listing.price }}" required>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Section 2 -->
+                <div class="form-section">
+                    <h3>Location</h3>
+                    <div class="form-grid">
+
+                        <div class="form-group full-width">
+                            <label>Address *</label>
+                            <input type="text" name="address" value="{{ listing.address }}" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>City *</label>
+                            <input type="text" name="city" value="{{ listing.city }}">
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Section 3 -->
+                <div class="form-section">
+                    <h3>Property Details</h3>
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label>Bedrooms (BHK)</label>
+                            <select name="bhk">
+                                <option {% if listing.bhk == "1 BHK" %}selected{% endif %}>1 BHK</option>
+                                <option {% if listing.bhk == "2 BHK" %}selected{% endif %}>2 BHK</option>
+                                <option {% if listing.bhk == "3 BHK" %}selected{% endif %}>3 BHK</option>
+                                <option {% if listing.bhk == "4 BHK" %}selected{% endif %}>4 BHK</option>
+                                <option {% if listing.bhk == "5+ BHK" %}selected{% endif %}>5+ BHK</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Bathrooms</label>
+                            <select name="bathrooms">
+                                <option {% if listing.bathrooms == "1" %}selected{% endif %}>1</option>
+                                <option {% if listing.bathrooms == "2" %}selected{% endif %}>2</option>
+                                <option {% if listing.bathrooms == "3" %}selected{% endif %}>3</option>
+                                <option {% if listing.bathrooms == "4+" %}selected{% endif %}>4+</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Carpet Area (sqft)</label>
+                            <input type="number" name="area" value="{{ listing.area }}">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Furnishing Status</label>
+                            <select name="furnishing">
+                                <option {% if listing.furnishing == "Unfurnished" %}selected{% endif %}>Unfurnished</option>
+                                <option {% if listing.furnishing == "Semi-Furnished" %}selected{% endif %}>Semi-Furnished</option>
+                                <option {% if listing.furnishing == "Fully Furnished" %}selected{% endif %}>Fully Furnished</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label>Description</label>
+                            <textarea rows="4" name="description">{{ listing.description }}</textarea>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Section 4 -->
+                <div class="form-section">
+                    <h3>Upload New Photos (Optional)</h3>
+                    <div class="file-upload-box">
+                        <p><strong>Click to upload</strong> or drag and drop</p>
+                        <input type="file" name="images" class="file-input" multiple>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <a href="{% url 'profile' %}" class="btn btn-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-primary btn-large">Save Changes</button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</main>
+
+
+
+{% endblock %}

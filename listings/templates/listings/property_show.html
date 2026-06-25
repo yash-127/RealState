@@ -1,0 +1,314 @@
+
+ {% extends "listings/home_base.html" %}
+
+{% block content %}
+
+
+
+
+{% load static %}
+
+
+     <script src="https://cdn.tailwindcss.com"></script>
+  
+   <style>
+    
+    /* Main image styling */
+.property-gallery {
+    width: 100%;
+    margin-bottom: 1rem;
+    padding:20px 0 0 0;
+
+}
+
+.property-gallery img#main-property-image {
+    width: 100%;
+    height: 420px;
+    object-fit: cover;        /* Clean crop */
+    border-radius: 10px;
+    display: block;
+}
+
+/* Thumbnails container */
+.property-thumbnails {
+    margin-top: 12px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 5px;
+}
+
+/* Individual thumbnails */
+.property-thumbnails img {
+    width: 110px;
+    height: 75px;
+    object-fit: cover;
+    cursor: pointer;
+    border-radius: 8px;
+    opacity: 0.75;
+    transition: all 0.2s ease-in-out;
+}
+
+/* Selected thumbnail */
+.property-thumbnails img.active,
+.property-thumbnails img:hover {
+    opacity: 1;
+    transform: scale(1.05);
+    border: 2px solid #3b82f6;  /* Highlight */
+}
+
+   </style>
+
+        <div id="property" >
+            <div class="container ">
+                <div class="property-layout">
+                    <!-- Main Content -->
+                    <div class="property-main">
+                        <!-- Image Gallery -->
+                                 <div class="property-gallery">
+                                    <img src="{{ listing.images.first.image.url }}" 
+                                        onerror="this.onerror=null;this.src='https://placehold.co/800x500?text=No+Image';"
+                                        alt="Main Property" id="main-property-image">
+
+                                    <div class="property-thumbnails">
+                                        {% for img in listing.images.all %}
+                                        <img src="{{ img.image.url }}" alt="Thumbnail {{ forloop.counter }}">
+                                        {% endfor %}
+                                    </div>
+                                </div>
+
+                                <div class="property-header">
+                                    <h1>{{ listing.title }}</h1>
+                                    <p class="location">{{ listing.address }}, {{ listing.city }}</p>
+                                    <p class="price">{{ listing.formatted_price }}</p>
+                                </div>
+
+                                <div class="property-section">
+                                    <h3>Property Details</h3>
+                                    <div class="property-features-grid">
+                                        <span>{{ listing.bhk }} Bedrooms</span>
+                                        <span>{{ listing.bathrooms }} Bathrooms</span>
+                                        <span>{{ listing.area }} sqft</span>
+                                        <span>{{ listing.furnishing }}</span>
+                                    </div>
+                                </div>
+
+                                <div class="property-section">
+                                    <h3>Description</h3>
+                                    <p>{{ listing.description }}</p>
+                                </div>
+                                 <div class="property-section">
+                             <h3 class="mb-4 mt-4">Location:</h3>
+
+                                <iframe
+                                width="750"
+                                height="400"
+                                frameborder="0"
+                                style="border:0"
+                                referrerpolicy="no-referrer-when-downgrade"
+                                src="https://www.google.com/maps?q={{ listing.city|urlencode }}&output=embed"
+                                allowfullscreen>
+                                </iframe>
+                                </div>
+
+
+                                                    </div>
+                    
+                    <!-- Sidebar -->
+                    <aside class="property-sidebar">
+                        <div class="agent-box">
+                            <h3>Contact  {% if listing.user.profile.is_agent %}
+                                                Agent
+                                            {% else %}
+                                                User
+                                            {% endif %}</h3>
+                            <img src="https://placehold.co/100x100/e0e7ff/6366f1?text={% if listing.user.profile.is_agent %}
+                                                Agent
+                                            {% else %}
+                                                User
+                                            {% endif %}" 
+                                onerror="this.onerror=null;this.src='https://placehold.co/100x100/e0e7ff/6366f1?text=Agent';"
+                                        
+                                           
+                                           
+                                 alt="Agent Photo">
+                            <p class="agent-name">{{ listing.user.first_name }} {{ listing.user.last_name }}</p>
+                            <p class="agent-title"> {% if listing.user.profile.is_agent %}
+                                                Agent
+                                            {% else %}
+                                                User
+                                            {% endif %}</p>
+                            <button class="btn btn-primary">Call Now</button>
+                            <button id="openModalBtn" class="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg shadow-md hover:shadow-lg transition-all duration-200 flex items-center justify-center gap-2 transform active:scale-95">
+                                <i class="fas fa-paper-plane text-blue-200"></i>
+                                Send Message
+                            </button>
+                        </div>
+                    </aside>
+                </div>
+            </div>
+        </div>
+
+            <!-- THE POPUP MODAL -->
+    <!-- ========================================== -->
+    <div id="messageModal" class="fixed inset-0 z-50 hidden" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        
+        <!-- Backdrop (Dark Overlay) -->
+        <div id="modalBackdrop" class="fixed inset-0 bg-gray-900 bg-opacity-60 transition-opacity backdrop-blur-sm opacity-0"></div>
+
+        <!-- Modal Panel -->
+        <div class="fixed inset-0 z-10 overflow-y-auto">
+            <div class="flex min-h-full items-center justify-center p-4 text-center sm:p-0">
+                
+                <div id="modalPanel" class="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-md opacity-0 translate-y-4">
+                    
+                    <!-- Modal Header -->
+                    <div class="bg-gray-50 px-6 py-4 border-b border-gray-100 flex justify-between items-center">
+                        <div>
+                            <h3 class="text-lg font-semibold leading-6 text-gray-900" id="modal-title">Contact Riya</h3>
+                            <p class="text-xs text-gray-500 mt-0.5">Typically replies within 1 hour</p>
+                        </div>
+                        <button id="closeModalBtn" class="text-gray-400 hover:text-gray-600 transition-colors p-1 rounded-full hover:bg-gray-200 focus:outline-none">
+                            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- Modal Body -->
+                    <div class="px-6 py-6">
+                        <form id="messageForm" action="{% url 'send_message' %}" method="POST">
+                        {% csrf_token %}
+
+                        <input type="hidden" name="sender_id" value="{{ frontend_user.id }}">
+                        <input type="hidden" name="receiver_id" value="{{ listing.user.id }}">
+                        <input type="hidden" name="listing_id" value="{{ listing.id }}">
+                        
+                            <div class="mb-4">
+                                <label for="message" class="block text-sm font-medium text-gray-700 mb-2">Your Message</label>
+                                <div class="relative">
+                                    
+
+                                    <textarea 
+                                        id="message" 
+                                        name="message" 
+                                        rows="5" 
+                                        class="block w-full rounded-xl border-0 py-3 pl-4 pr-4 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-blue-600 sm:text-sm sm:leading-6 resize-none transition-shadow bg-gray-50 focus:bg-white"
+                                        placeholder="Hi Riya, I'm interested in the property listed at..."></textarea>
+                                    
+                                    <!-- Character count (Visual only) -->
+                                    <div class="absolute bottom-2 right-2 text-xs text-gray-400">
+                                        <span id="charCount">0</span>/500
+                                    </div>
+                                </div>
+                            </div>
+
+                          
+                           
+                       
+                    </div>
+
+                    <!-- Modal Footer -->
+                    <div class="bg-gray-50 px-6 py-4 sm:flex sm:flex-row-reverse border-t border-gray-100">
+                        <button id="sendMessageBtn" type="submit" class="inline-flex w-full justify-center rounded-lg bg-blue-600 px-3 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-500 sm:ml-3 sm:w-auto transition-all duration-200 hover:shadow-md active:scale-95 items-center gap-2">
+                            <span>Send Message</span>
+                            <i class="fas fa-paper-plane text-xs"></i>
+                        </button>
+                        <button id="cancelBtn" type="button" class="mt-3 inline-flex w-full justify-center rounded-lg bg-white px-3 py-2.5 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:mt-0 sm:w-auto transition-colors">Cancel</button>
+                    </div>
+                     </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast (Success Message) -->
+    <div id="toast" class="fixed bottom-5 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white px-6 py-3 rounded-full shadow-xl flex items-center gap-3 transition-all duration-300 translate-y-20 opacity-0 z-[60]">
+        <i class="fas fa-check-circle text-green-400 text-lg"></i>
+        <span class="font-medium text-sm">Message sent successfully!</span>
+    </div>
+
+       
+
+   <script > 
+    document.addEventListener("DOMContentLoaded", function () {
+    const mainImage = document.getElementById('main-property-image');
+    const thumbnails = document.querySelectorAll('.property-thumbnails img');
+
+    thumbnails.forEach(thumb => {
+        thumb.addEventListener('click', () => {
+            mainImage.src = thumb.src
+                .replace('200x125', '800x500')
+                .replace('View', 'Main');
+
+            thumbnails.forEach(t => t.classList.remove('active'));
+            thumb.classList.add('active');
+        });
+    });
+});
+
+
+       const openModalBtn = document.getElementById('openModalBtn');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const cancelBtn = document.getElementById('cancelBtn');
+        const modal = document.getElementById('messageModal');
+        const modalBackdrop = document.getElementById('modalBackdrop');
+        const modalPanel = document.getElementById('modalPanel');
+        const messageInput = document.getElementById('message');
+        const charCount = document.getElementById('charCount');
+        const quickTags = document.querySelectorAll('.quick-tag');
+        const toast = document.getElementById('toast');
+
+        function openModal() {
+            modal.classList.remove('hidden');
+         
+            setTimeout(() => {
+                modalBackdrop.classList.remove('opacity-0');
+                modalPanel.classList.remove('opacity-0', 'translate-y-4');
+                modalPanel.classList.add('opacity-100', 'translate-y-0');
+            }, 10);
+            messageInput.focus();
+        }
+
+        function closeModal() {
+            modalBackdrop.classList.add('opacity-0');
+            modalPanel.classList.remove('opacity-100', 'translate-y-0');
+            modalPanel.classList.add('opacity-0', 'translate-y-4');
+            
+            // Wait for transition to finish before hiding
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                messageInput.value = ''; // Reset form
+                updateCharCount();
+            }, 300);
+        }
+
+
+        openModalBtn.addEventListener('click', openModal);
+        closeModalBtn.addEventListener('click', closeModal);
+        cancelBtn.addEventListener('click', closeModal);
+        modalBackdrop.addEventListener('click', closeModal);
+
+       
+       
+
+    
+        messageInput.addEventListener('input', updateCharCount);
+
+        // Quick Tags functionality
+        quickTags.forEach(tag => {
+            tag.addEventListener('click', () => {
+                const textToAdd = tag.innerText;
+                const currentText = messageInput.value;
+                messageInput.value = currentText + (currentText.length > 0 ? " " : "") + textToAdd;
+                updateCharCount();
+                messageInput.focus();
+            });
+        });
+   </script>
+
+
+{% endblock %}
+
+

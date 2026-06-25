@@ -1,0 +1,16 @@
+# Database
+db.sqlite3
+
+# User Uploads
+media/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Virtual Environment
+venv/
+env/
+
+# Environment Variables
+.env

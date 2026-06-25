@@ -1,0 +1,108 @@
+
+ {% extends "listings/home_base.html" %}
+
+{% block content %}
+
+
+<div style="padding: 18px;">
+      <h1>Properties in <span id="search-location">{{ request.GET.location|default:"All Locations" }}</span></h1>
+        <p class="subtitle">
+            Showing 1-{{ listings|length }} of {{ listings|length }} results
+        </p><br>
+<div class="results-layout">
+    <aside class="filters-aside">
+        <div class="filters-box">
+            <h3>Filters</h3>
+
+            <!-- Filter Section 1: Price Range -->
+            <div class="filter-group">
+                <label for="price-range">Price Range</label>
+                <input type="range" id="price-range" min="0" max="10000000" value="3000000">
+                <div class="range-labels">
+                    <span>₹0</span>
+                    <span>₹1 Cr+</span>
+                </div>
+            </div>
+
+            <!-- Filter Section 2: Beds & Baths -->
+            <div class="filter-group">
+                <h4>Beds & Baths</h4>
+                <div class="flex-inputs">
+                    <select>
+                        <option>Beds (Any)</option>
+                        <option>1+</option>
+                        <option>2+</option>
+                        <option>3+</option>
+                        <option>4+</option>
+                    </select>
+                    <select>
+                        <option>Baths (Any)</option>
+                        <option>1+</option>
+                        <option>2+</option>
+                        <option>3+</option>
+                        <option>4+</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Filter Section 3: Property Type -->
+            <div class="filter-group">
+                <h4>Property Type</h4>
+                <div class="checkbox-group">
+                    <label><input type="checkbox"><span>Apartment / Flat</span></label>
+                    <label><input type="checkbox"><span>House</span></label>
+                    <label><input type="checkbox"><span>Villa</span></label>
+                    <label><input type="checkbox"><span>Plot</span></label>
+                </div>
+            </div>
+
+            <button class="btn">Apply Filters</button>
+        </div>
+    </aside>
+
+    <!-- Results List -->
+    <div class="results-list">
+        {% if listings %}
+            {% for listing in listings %}
+                <div class="result-card">
+                    <img src="{% if listing.images.first %}{{ listing.images.first.image.url }}{% else %}https://placehold.co/400x250?text=No+Image{% endif %}" 
+                         onerror="this.onerror=null;this.src='https://placehold.co/400x250?text=No+Image';"
+                         alt="{{ listing.title }}">
+                    <div class="result-card-content">
+                        <div>
+                            <h3>{{ listing.title }}</h3>
+                            <p class="location">{{ listing.address }}, {{ listing.city }}</p>
+                            <p class="description">{{ listing.description|truncatewords:25 }}</p>
+                        </div>
+                        <div class="result-card-main-flex">
+                            <p class="price">₹ {{ listing.formatted_price }}</p>
+                            <div class="result-card-features">
+                                <span>{{ listing.bhk }} Beds</span>
+                                <span>{{ listing.bathrooms }} Baths</span>
+                                <span>{{ listing.area }} sqft</span>
+                            </div>
+                        </div>
+                        <div class="result-card-footer">
+                            <span class="agent">Posted by: {{ listing.user.email }}</span>
+                            <a href="{% url 'property_show' listing.id %}" class="nav-link btn btn-primary">View Details</a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p>No properties found.</p>
+        {% endif %}
+    </div>
+</div>
+
+</div>
+  
+
+{% endblock %}
+
+
+
+
+
+
+

@@ -1,0 +1,146 @@
+ {% extends "listings/home_base.html" %}
+
+{% block content %}
+ 
+ 
+ <div id="home" class="page page-active">
+            <!-- Hero Search Section -->
+            <section class="hero-section">
+                <div class="hero-bg">
+                    <video autoplay muted loop playsinline >
+                        <source src="https://videos.pexels.com/video-files/7578552/7578552-uhd_2560_1440_30fps.mp4" type="video/mp4">
+                        Your browser does not support the video tag.
+                    </video>
+                    <div class="hero-bg-overlay"></div>
+                </div>
+
+                <div class="container hero-content">
+                    <h1>Find Your Perfect Home</h1>
+                    <p>Search millions of listings for sale, rent, and projects in one place.</p>
+                    
+                    <!-- Search Box -->
+                    <div class="search-box">
+                        <div class="search-tabs">
+                            <button class="tab-btn tab-active" data-tab="buy">Buy</button>
+                            <button class="tab-btn" data-tab="rent">Rent</button>
+                            <button class="tab-btn" data-tab="projects">Projects</button>
+                        </div>
+                        
+                        <!-- Search Form -->
+                        <form class="mt-6" id="search-form" method="GET" action="{% url 'search_listings' %}">
+
+                            <div class="search-form-inner">
+                                <div class="search-input-wrapper">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                                   <select name="location" id="location">
+                                    <option value="">Select Location</option>
+                                    {% for loc in locations %}
+                                        <option value="{{ loc }}">{{ loc }}</option>
+                                    {% endfor %}
+                                </select>
+                                </div>
+                                
+                                <div class="search-select-wrapper">
+                                    <select name="property-type" id="property-type">
+                                        <option value="">Property Type</option>
+                                        <option value="flat">Flat</option>
+                                        <option value="house">House</option>
+                                        <option value="villa">Villa</option>
+                                        <option value="plot">Plot</option>
+                                    </select>
+                                </div>
+                        
+                                <div class="search-select-wrapper">
+                                    <select name="bhk" id="bhk">
+                                        <option value="">BHK</option>
+                                        <option value="1">1 BHK</option>
+                                        <option value="2">2 BHK</option>
+                                        <option value="3">3 BHK</option>
+                                        <option value="4">4 BHK</option>
+                                        <option value="5+">5+ BHK</option>
+                                    </select>
+                                </div>
+                        
+                                <div class="search-select-wrapper">
+                                    <select name="budget" id="budget">
+                                        <option value="10L">0 – 10 Lakhs</option>
+                                        <option value="30L">10 – 30 Lakhs</option>
+                                        <option value="50L">30 – 50 Lakhs</option>
+                                        <option value="1Cr">50 Lakhs – 1 Crore</option>
+                                        <option value="1Cr+">1 Crore+</option>
+
+                                    </select>
+                                </div>
+
+                                <!-- Search Button -->
+                                <button type="submit" class="btn btn-primary">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                                    Search
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Featured Listings Section -->
+            <section id="properties" class="listings-section container">
+                <h2>Featured Properties</h2>
+                
+                <div class="listings-grid">
+
+    {% for listing in listings %}
+    <div class="property-card">
+         {% if frontend_user %}
+        <a href="{% url 'property_show' listing.id %}" >
+                                 
+                {% else %}
+                 
+                    <a class="login-trigger" style="cursor:pointer;">
+                {% endif %}
+
+
+         
+            <img src="{% if listing.images.first %}{{ listing.images.first.image.url }}{% else %}https://placehold.co/400x250?text=No+Image{% endif %}"
+                 alt="Property Image"
+                 onerror="this.onerror=null;this.src='https://placehold.co/400x250?text=No+Image';">
+
+            <div class="property-card-content">
+
+                <p class="type">{{ listing.property_type }} for {{ listing.purpose }}</p>
+                <h3>{{ listing.title }}</h3>
+                <p class="location">{{ listing.address }}, {{ listing.city }}</p>
+                <p class="price">{{ listing.formatted_price }}</p>
+
+
+                <div class="property-card-footer">
+
+                    <span>
+                        <i class="bi bi-bed"></i>
+                        {{ listing.bhk }} Beds
+                    </span>
+
+                    <span>
+                        <i class="bi bi-droplet"></i>
+                        {{ listing.bathrooms }} Baths
+                    </span>
+
+                    <span>
+                        <i class="bi bi-aspect-ratio"></i>
+                        {{ listing.area }} sqft
+                    </span>
+
+                </div>
+
+
+            </div>
+        </a>
+    </div>
+    {% endfor %}
+
+</div>
+
+            </section>
+        </div>
+
+{% endblock %}

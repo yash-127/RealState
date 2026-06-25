@@ -1,0 +1,14 @@
+from django.urls import path
+from .views import register, custom_login, custom_logout, dashboard_login, dashboard_logout
+
+urlpatterns = [
+    path("register/", register, name="register"),
+    path("login/", custom_login, name="login"),
+    path("logout/", custom_logout, name="logout"),
+    path("dashboard_login/", dashboard_login, name="dashboard_login"),
+    path("dashboard/logout/", dashboard_logout, name="dashboard_logout"),
+
+
+
+]
+

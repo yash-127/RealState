@@ -1,0 +1,306 @@
+<!--
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Real Estate Listings</title>
+</head>
+<body>
+    <h1>Available Properties</h1>
+    <p><a+ Add New Property</a> | <a href="/admin/">Admin</a></p>
+    <hr>
+    {% for listing in listings %}
+        <div style="border:1px solid #ddd; padding:10px; margin-bottom:10px;">
+            {% if listing.image %}
+                <img src="{{ listing.image.url }}" alt="{{ listing.title }}" width="300"><br>
+            {% endif %}
+            <h2>{{ listing.title }}</h2>
+            <p><strong>Address:</strong> {{ listing.address }}</p>
+            <p><strong>Price:</strong> £{{ listing.price }}</p>
+            <p>{{ listing.description }}</p>
+            <small>Posted: {{ listing.date_posted }}</small>
+        </div>
+    {% empty %}
+        <p>No listings yet.</p>
+    {% endfor %}
+</body>
+</html>
+-->
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PropFind - Find Your Next Home</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{% static 'listings/home.css' %}">
+   
+</head>
+<body class="bg-gray-50">
+
+    <!-- Header / Navigation Bar -->
+    <header class="header">
+        <nav class="container navbar">
+            <!-- Logo -->
+            <div class="flex-shrink-0">
+                <a href="{% url 'home' %}" class="nav-link nav-logo" data-page="home">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                    PropFind
+                </a>
+            </div>
+            
+            <!-- Navigation Links -->
+            <div class="nav-links">
+                <a href="#properties" class="nav-link" data-page="results">Buy</a>
+                {% if frontend_user %}
+                    <!-- User logged in → go to add property page -->
+                    <a href="{% url 'add_property' %}"  style="cursor: pointer;" class="nav-link">Sell/Rent</a>
+                {% else %}
+                    <!-- User NOT logged in → open login modal -->
+                  <a class="login-trigger" style="cursor:pointer;">Sell/Rent</a>
+                {% endif %}
+
+                <a href="#contact-us" class="nav-link" data-page="results">Contact Us</a>
+                <a href="#" class="nav-link" data-page="results">Agents</a>
+            </div>
+            
+            <!-- Login/Profile Buttons -->
+          
+{% if request.COOKIES.frontend_user %}
+
+    <div id="profile-button" class="profile-button">
+         <a href="{% url 'profile' %}" class="profile-button-main">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" 
+            viewBox="0 0 24 24" fill="none" stroke="currentColor" 
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+        <span>{{ frontend_user.first_name|default:frontend_user.username }}</span>
+    </a>
+
+        <a href="{% url 'logout' %}" id="logout-btn">Logout</a>
+
+        <form id="logout-form" action="{% url 'logout' %}" method="POST" style="display:none;">
+            {% csrf_token %}
+        </form>
+    </div>
+
+{% else %}
+
+    <div id="auth-buttons" class="auth-buttons">
+        <button id="login-btn" class="btn btn-secondary login-trigger">Log In</button>
+        <button id="signup-btn" class="btn btn-primary">Sign Up</button>
+    </div>
+
+{% endif %}
+
+
+                
+            <!-- Logged-in Profile Button (Hidden by default) -->
+         
+        </nav>
+    </header>
+
+    <!-- Main Content Area -->
+    <main>
+        
+        <!-- ===================== -->
+        <!--     HOME PAGE         -->
+        <!-- ===================== -->
+         
+  {% block content %}
+        {% endblock %}
+      
+
+   
+        
+    </main>
+
+    <!-- Footer -->
+<footer id="contact-us" class="footer">
+    <div class="container">
+        <div class="footer-content">
+
+            <!-- Logo + About -->
+            <div class="footer-logo-section">
+                <h3>PropFind</h3>
+                <p>Your trusted companion for finding the perfect home.</p>
+                <p style="margin-top: 10px;">
+                    Whether you're buying, renting, or exploring new projects, we help you make informed decisions.
+                </p>
+            </div>
+
+            <!-- Footer Links -->
+            <div class="footer-links" style="display: flex; justify-content: space-between; gap: 40px; flex-wrap: nowrap;">
+
+
+                <!-- Company -->
+                <div>
+                    <h4>Company</h4>
+                    <ul>
+                        <li><a href="#">About Us</a></li>
+                        <li><a href="#">Careers</a></li>
+                        <li><a href="#contact-us">Contact</a></li>
+                        <li><a href="#">Blog</a></li>
+                    </ul>
+                </div>
+
+                <!-- Explore -->
+                         <div style="min-width: 100px;">
+
+                    <h4>Explore</h4>
+                    <ul>
+                        <li><a href="#">Buy Property</a></li>
+                        <li><a href="#">Rent Property</a></li>
+                        <li><a href="#">New Projects</a></li>
+                        <li><a href="#">Top Locations</a></li>
+                    </ul>
+                </div>
+
+                <!-- Legal -->
+                <div style="min-width: 150px;">
+
+                    <h4>Legal</h4>
+                    <ul>
+                        <li><a href="#">Privacy Policy</a></li>
+                        <li><a href="#">Terms of Use</a></li>
+                        <li><a href="#">Disclaimer</a></li>
+                    </ul>
+                </div>
+
+                <!-- Contact -->
+                                <div style="width: 250px;">
+
+                    <h4>Contact Us</h4>
+                    <ul>
+                        <li><strong>Address:</strong><br>123 Real Estate Street,<br>Bikaner, India</li>
+                        <li><strong>Email:</strong> support@yashprop.com</li>
+                        <li><strong>Phone:</strong> +91 1234567890</li>
+                    </ul>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Bottom Footer -->
+        <div class="footer-bottom">
+            &copy; 2025 PropFind. All rights reserved.
+        </div>
+    </div>
+</footer>
+
+
+    <!-- ===================== -->
+    <!--     LOGIN MODAL       -->
+    <!-- ===================== -->
+  <div id="login-modal" class="modal-overlay">
+    <div class="modal-content">
+        <button class="modal-close-btn" data-close="login-modal">
+             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+        <h2>Log In</h2>
+        <form id="login-form" class="modal-form" method="POST" action="{% url 'login' %}" autocomplete="off">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="login-email">Email</label>
+                <input type="email" id="login-email" name="username" autocomplete="new-password" required>
+            </div>
+            <div class="form-group">
+                <label for="login-password">Password</label>
+                <input type="password" id="login-password" name="password"  autocomplete="new-password" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Log In</button>
+        </form>
+
+        <div class="modal-switch">
+            Don't have an account? 
+            <button id="switch-to-signup">Sign Up</button>
+        </div>
+    </div>
+</div>
+
+
+
+    <!-- ===================== -->
+    <!--     SIGNUP MODAL      -->
+    <!-- ===================== -->
+<div id="signup-modal" class="modal-overlay">
+    <div class="modal-content">
+        <button class="modal-close-btn" data-close="signup-modal">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+
+        <h2>Sign Up</h2>
+
+        <form id="signup-form" class="modal-form" method="POST" action="{% url 'register' %}">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="signup-fname">First Name</label>
+                <input type="text" id="signup-fname" name="first_name" required>
+            </div>
+
+            <div class="form-group">
+                <label for="signup-lname">Last Name</label>
+                <input type="text" id="signup-lname" name="last_name" required>
+            </div>
+
+            <div class="form-group">
+                <label for="signup-phone">Phone</label>
+                <input type="text" id="signup-phone" name="phone" required>
+            </div>
+
+            <div class="form-group">
+                <label for="signup-email">Email</label>
+                <input type="email" id="signup-email" name="email" autocomplete="off" required>
+            </div>
+
+           <div class="form-group">
+        <label for="signup-password">Password</label>
+        <input type="password" id="signup-password" name="password"  autocomplete="new-password"  required>
+        </div>
+
+         <div class="form-group">
+        <label>Register As</label>
+        <div class="role-group">
+            <label class="role-option">
+                <input type="radio" name="is_agent" value="False" checked>
+                <span class="role-card">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                    User
+                </span>
+            </label>
+    
+            <label class="role-option">
+                <input type="radio" name="is_agent" value="True">
+                <span class="role-card">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+                    Agent
+                </span>
+            </label>
+        </div>
+    </div>
+
+            <input type="hidden" name="username" id="hidden-username">
+
+            <button type="submit" class="btn btn-primary">Create Account</button>
+        </form>
+
+        <div class="modal-switch">
+            Already have an account? 
+            <button id="switch-to-login">Log In</button>
+        </div>
+    </div>
+</div>
+
+
+   <script src="{% static 'listings/home.js' %}"></script>
+
+
+</body>
+</html>
+
+
